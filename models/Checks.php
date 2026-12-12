@@ -62,7 +62,7 @@ class Checks
 
     /**
      * @param array<int, array<string, mixed>> $pages every crawled page (rows as stored, with 'links' decoded to a list)
-     * @param array{thresholds?: array<string, int>, robotsDisallow?: string[], baseUrl?: string, isLive?: bool} $context
+     * @param array{thresholds?: array<string, int>, robotsDisallow?: string[], baseUrl?: string, isLive?: bool, site?: array<string, mixed>|null} $context
      * @return array<int, array{check_key: string, severity: string, page_url: ?string, detail: ?string}>
      */
     public static function run(array $pages, array $context = []): array

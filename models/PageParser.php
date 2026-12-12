@@ -175,6 +175,8 @@ class PageParser
     {
         $missing = 0;
         foreach ($xpath->query('//img') as $image) {
+            $isElement = $image instanceof \DOMElement;
+            if (!$isElement) continue;
             $hasAlt = $image->hasAttribute('alt'); // alt="" is valid: it marks a decorative image
             if (!$hasAlt) $missing++;
         }
@@ -187,6 +189,8 @@ class PageParser
     {
         $icons = ['icon' => [], 'apple' => []];
         foreach ($xpath->query('//link[@rel][@href]') as $link) {
+            $isElement = $link instanceof \DOMElement;
+            if (!$isElement) continue;
             $rel = \preg_split('/\s+/', \strtolower(\trim($link->getAttribute('rel')))) ?: [];
             $href = \trim($link->getAttribute('href'));
             $isApple = \in_array('apple-touch-icon', $rel, true) || \in_array('apple-touch-icon-precomposed', $rel, true);
@@ -214,6 +218,8 @@ class PageParser
     {
         $paths = [];
         foreach ($xpath->query('//a[@href]') as $anchor) {
+            $isElement = $anchor instanceof \DOMElement;
+            if (!$isElement) continue;
             $path = self::internalPath(\trim($anchor->getAttribute('href')), $pagePath, $host);
             if ($path !== null) $paths[$path] = true;
         }
@@ -230,6 +236,8 @@ class PageParser
         $found = [];
         $nodes = $xpath->query('//img[@src]|//script[@src]|//iframe[@src]|//source[@src]|//video[@src]|//audio[@src]|//embed[@src]|//link[@href]');
         foreach ($nodes as $node) {
+            $isElement = $node instanceof \DOMElement;
+            if (!$isElement) continue;
             $isLink = $node->nodeName === 'link';
             $rel = \strtolower($node->getAttribute('rel'));
             $loadsResource = !$isLink || \preg_match('/stylesheet|icon|preload|modulepreload/', $rel) === 1;
@@ -245,6 +253,8 @@ class PageParser
     {
         $paths = [];
         foreach ($xpath->query('//img') as $image) {
+            $isElement = $image instanceof \DOMElement;
+            if (!$isElement) continue;
             foreach (['src', 'data-src'] as $attribute) {
                 $path = self::resolveLocal(\trim($image->getAttribute($attribute)), $pagePath, $host, keepQuery: true);
                 if ($path !== null) $paths[$path] = true;
