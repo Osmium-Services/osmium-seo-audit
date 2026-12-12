@@ -210,6 +210,7 @@ class CheckSummaryTest extends TestCase
         $this->assertNull(CheckSummary::decode('{"pages":3}'));
 
         $minimal = CheckSummary::decode('{"live":false,"favicon":"bogus"}');
+        $this->assertNotNull($minimal);
         $this->assertFalse($minimal['live']);
         $this->assertNull($minimal['favicon']);
         $this->assertSame(0, $minimal['pages']);

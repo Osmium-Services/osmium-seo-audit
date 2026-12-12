@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Osmium\Services\SeoAudit\Controllers;
 
+use Osmium\Core\Config;
+use Osmium\Core\Library\OsmiumPDO;
+use Osmium\Core\Library\Url;
+use Osmium\Core\ModelRegistry;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Services\SeoAudit\Models\AuditRunner;
 use Osmium\Services\SeoAudit\Models\AuditSettings;
@@ -29,7 +33,7 @@ class SeoAuditController extends AdminController
 {
     public function index(): void
     {
-        $store = new AuditStore($this->osmium->dataSource);
+        $store = new AuditStore($this->database());
         $store->failStaleRuns();
         $running = $store->runningRun();
 
@@ -56,7 +60,7 @@ class SeoAuditController extends AdminController
 
     public function runs(): void
     {
-        $store = new AuditStore($this->osmium->dataSource);
+        $store = new AuditStore($this->database());
         $runs = $store->recentRuns();
 
         $this->data['admin']['isAdmin'] = $this->isAdmin();
@@ -80,19 +84,23 @@ class SeoAuditController extends AdminController
             'descriptionMin' => 'Description: shortest (characters)', 'descriptionMax' => 'Description: longest (characters)',
             'thinWords' => 'Thin page: fewer than (words)', 'noindexWords' => 'Noindex page with real content: at least (words)', 'slowMs' => 'Slow response: over (ms)', 'heavyBytes' => 'Heavy page: over (bytes)',
         ];
-        $this->data['admin']['siteUrl'] = (string) $this->osmium->config->site->FQDN;
+        $this->data['admin']['siteUrl'] = (string) $this->config()->site->FQDN;
 
         $this->setView('seo-audit/settings.phtml');
     }
 
     public function download(): void
     {
-        $store = new AuditStore($this->osmium->dataSource);
+        $store = new AuditStore($this->database());
         $run = $store->run($this->requestedRun());
         $isFinished = $run !== null && $run['status'] === 'done';
-        if (!$isFinished) $this->admin->jsonError('No finished audit with that number');
+        if (!$isFinished) {
+            $this->admin->jsonError('No finished audit with that number');
 
-        $siteUrl = (string) $this->osmium->config->site->FQDN;
+            return;
+        }
+
+        $siteUrl = (string) $this->config()->site->FQDN;
         $markdown = ReportExport::markdown($run, $store->findings((int) $run['id']), $siteUrl);
         $filename = 'seo-audit-' . \date('Y-m-d', (int) \strtotime((string) $run['started_at'])) . '-run' . (int) $run['id'] . '.md';
 
@@ -206,7 +214,7 @@ class SeoAuditController extends AdminController
         $target = SeoAuditReport::unpackId($id);
         if ($target === null) throw new \InvalidArgumentException('Missing issue');
 
-        $findings = (new AuditStore($this->osmium->dataSource))->findings($target['runId']);
+        $findings = (new AuditStore($this->database()))->findings($target['runId']);
         $items = \array_values(\array_filter($findings, fn(array $f): bool => $f['check_key'] === $target['checkKey']));
 
         return ['success' => true, 'items' => $items];
@@ -229,13 +237,13 @@ class SeoAuditController extends AdminController
 
     private function settingsRunner(): AuditRunner
     {
-        $isLive = ($this->osmium->config->site->environment ?? null) === 'live';
+        $isLive = ($this->config()->site->environment ?? null) === 'live';
 
         return new AuditRunner(
-            store: new AuditStore($this->osmium->dataSource),
+            store: new AuditStore($this->database()),
             crawler: new Crawler(),
             settings: AuditSettings::get(),
-            siteUrl: (string) $this->osmium->config->site->FQDN,
+            siteUrl: (string) $this->config()->site->FQDN,
             isLive: $isLive,
         );
     }
@@ -248,17 +256,53 @@ class SeoAuditController extends AdminController
      */
     private function sitePages(): array
     {
-        $redirected = $this->osmium->model->redirect->activePaths();
-        $everything = $this->osmium->model->page->getSitemap(mode: 'all', redirectedPaths: $redirected);
-        $indexable = $this->osmium->model->page->getSitemap(mode: 'indexable', redirectedPaths: $redirected);
+        $redirected = $this->models()->redirect->activePaths();
+        $everything = $this->models()->page->getSitemap(mode: 'all', redirectedPaths: $redirected);
+        $indexable = $this->models()->page->getSitemap(mode: 'indexable', redirectedPaths: $redirected);
         $listed = \array_flip(\array_column($indexable, 'url'));
 
         $pages = [['path' => '/', 'inSitemap' => true]];
         foreach ($everything as $page) {
-            $path = $this->osmium->url->to('/' . \trim($page['url'], '/') . '/'); // the site's own form: slash or no slash
+            $path = $this->url()->to('/' . \trim($page['url'], '/') . '/'); // the site's own form: slash or no slash
             $pages[] = ['path' => $path, 'inSitemap' => isset($listed[$page['url']])];
         }
 
         return $pages;
+    }
+
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        $isMissing = $database === null;
+        if ($isMissing) throw new \LogicException('The database is not connected');
+
+        return $database;
+    }
+
+    private function config(): Config
+    {
+        $config = $this->osmium->config;
+        $isMissing = $config === null;
+        if ($isMissing) throw new \LogicException('The site config is not loaded');
+
+        return $config;
+    }
+
+    private function models(): ModelRegistry
+    {
+        $models = $this->osmium->model;
+        $isMissing = $models === null;
+        if ($isMissing) throw new \LogicException('The model registry is not loaded');
+
+        return $models;
+    }
+
+    private function url(): Url
+    {
+        $url = $this->osmium->url;
+        $isMissing = $url === null;
+        if ($isMissing) throw new \LogicException('The URL builder is not loaded');
+
+        return $url;
     }
 }
