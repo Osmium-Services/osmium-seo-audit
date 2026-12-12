@@ -169,7 +169,7 @@ class SeoAuditController extends AdminController
 
     /**
      * The finished run just before position $index in a newest-first list
-     * @param list<array<string, mixed>> $runs
+     * @param array<int, array<string, mixed>> $runs
      * @return array<string, mixed>|null
      */
     private function previousDone(array $runs, int $index): ?array

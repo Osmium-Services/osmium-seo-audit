@@ -63,7 +63,7 @@ class Checks
     /**
      * @param array<int, array<string, mixed>> $pages every crawled page (rows as stored, with 'links' decoded to a list)
      * @param array{thresholds?: array<string, int>, robotsDisallow?: string[], baseUrl?: string, isLive?: bool, site?: array<string, mixed>|null} $context
-     * @return array<int, array{check_key: string, severity: string, page_url: ?string, detail: ?string}>
+     * @return list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}>
      */
     public static function run(array $pages, array $context = []): array
     {
@@ -270,7 +270,7 @@ class Checks
 
     /**
      * A noindex page is not meant to rank, so the ranking checks are skipped: only one carrying real content is raised
-     * @param list<string> $indexableHashes
+     * @param array<string> $indexableHashes
      * @param array<string, mixed> $page
      * @param array<string, mixed> $thresholds
      * @return list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}>
@@ -303,7 +303,7 @@ class Checks
 
     /**
      * A noindex page that closely copies an indexable one is deliberate duplicate-content handling
-     * @param list<string> $indexableHashes
+     * @param array<string> $indexableHashes
      */
     private static function isNearDuplicate(string $hash, array $indexableHashes, int $maxBits): bool
     {

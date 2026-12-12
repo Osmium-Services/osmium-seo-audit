@@ -72,7 +72,7 @@ class SeoAuditReport
             $counts[$finding['severity']]++;
         }
 
-        return $counts;
+        return ['critical' => $counts['critical'], 'high' => $counts['high'], 'medium' => $counts['medium'], 'low' => $counts['low']];
     }
 
     /** @return array{label: string, class: string}|null the traffic-light badge for a score, or null when the run has none */

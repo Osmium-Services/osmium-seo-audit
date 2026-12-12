@@ -60,7 +60,7 @@ class AuditSettings
 
     /**
      * @param array<string, mixed> $input
-     * @return array<string, mixed>
+     * @return array{pageCap: int, delayMs: int, baseUrl: string, thresholds: array<string, int>}
      */
     private static function clean(array $input): array
     {

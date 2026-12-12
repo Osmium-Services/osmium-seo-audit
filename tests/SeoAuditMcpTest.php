@@ -99,7 +99,7 @@ final class SeoAuditMcpTest extends TestCase
 
         $fix = SeoAuditMcp::shape($this->run_(), [$this->finding('title_long', 'medium', '/c/', $detail)], null)['fixes'][0];
 
-        $json = \json_encode($fix);
+        $json = \json_encode($fix, JSON_THROW_ON_ERROR);
         $this->assertStringNotContainsString('jo.smith', $json);
         $this->assertStringNotContainsString('client-domain', $json);
         $this->assertStringContainsString('[email]', $fix['pages'][0]['detail']);
@@ -117,7 +117,7 @@ final class SeoAuditMcpTest extends TestCase
     {
         $run = $this->run_() + ['token' => 'abcdef0123456789abcdef0123456789', 'base_url' => 'http://internal.test', 'page_cap' => 500];
 
-        $json = \json_encode(SeoAuditMcp::shape($run, [], null));
+        $json = \json_encode(SeoAuditMcp::shape($run, [], null), JSON_THROW_ON_ERROR);
 
         $this->assertStringNotContainsString('abcdef0123456789', $json);
         $this->assertStringNotContainsString('internal.test', $json);

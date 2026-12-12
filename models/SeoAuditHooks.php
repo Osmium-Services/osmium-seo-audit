@@ -10,7 +10,7 @@ namespace Osmium\Services\SeoAudit\Models;
 class SeoAuditHooks
 {
     /**
-     * @param array{headers?: array<string, string>, dataSource?: object} $payload
+     * @param array{headers?: array<string, string>, dataSource?: \Osmium\Core\Library\OsmiumPDO} $payload
      * @return bool|null true for the audit's own request, null for anyone else's
      */
     public static function requestInternal(array $payload): ?bool

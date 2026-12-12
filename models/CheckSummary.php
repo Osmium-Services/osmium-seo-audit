@@ -128,7 +128,7 @@ class CheckSummary
         return $isPageCheck ? self::pageOutcome($checkKey, $coverage) : self::siteOutcome($checkKey, $coverage);
     }
 
-    /** @param array<int, array{page_url: ?string}> $hits */
+    /** @param array<int, array<string, mixed>> $hits */
     private static function failDetail(array $hits): string
     {
         $urls = \array_filter(\array_unique(\array_column($hits, 'page_url')), fn($url): bool => $url !== null);

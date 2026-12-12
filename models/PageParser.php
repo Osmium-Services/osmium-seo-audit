@@ -79,16 +79,35 @@ class PageParser
         return $dom;
     }
 
+    /**
+     * The nodes an XPath query finds, in document order (none when the query itself is malformed).
+     *
+     * @return list<\DOMNode>
+     */
+    private static function nodes(\DOMXPath $xpath, string $query): array
+    {
+        $found = $xpath->query($query);
+        if ($found === false) return [];
+
+        $nodes = [];
+        foreach ($found as $node) {
+            $isNode = $node instanceof \DOMNode;
+            if ($isNode) $nodes[] = $node;
+        }
+
+        return $nodes;
+    }
+
     private static function firstText(\DOMXPath $xpath, string $query): string
     {
-        $node = $xpath->query($query)->item(0);
+        $node = self::nodes($xpath, $query)[0] ?? null;
 
         return $node === null ? '' : \trim((string) \preg_replace('/\s+/', ' ', $node->textContent));
     }
 
     private static function attribute(\DOMXPath $xpath, string $query, string $name): string
     {
-        $node = $xpath->query($query)->item(0);
+        $node = self::nodes($xpath, $query)[0] ?? null;
         $isElement = $node instanceof \DOMElement;
 
         return $isElement ? \trim($node->getAttribute($name)) : '';
@@ -105,7 +124,7 @@ class PageParser
     private static function headingLevels(\DOMXPath $xpath): array
     {
         $levels = [];
-        $headings = $xpath->query('//h1|//h2|//h3|//h4|//h5|//h6');
+        $headings = self::nodes($xpath, '//h1|//h2|//h3|//h4|//h5|//h6');
         foreach ($headings as $heading) {
             $levels[] = (int) \substr($heading->nodeName, 1);
         }
@@ -118,7 +137,7 @@ class PageParser
     {
         $query = '//body//text()[not(ancestor::script or ancestor::style or ancestor::noscript or ancestor::template)]';
         $parts = [];
-        foreach ($xpath->query($query) as $node) {
+        foreach (self::nodes($xpath, $query) as $node) {
             $parts[] = $node->nodeValue;
         }
 
@@ -174,7 +193,7 @@ class PageParser
     private static function imagesMissingAlt(\DOMXPath $xpath): int
     {
         $missing = 0;
-        foreach ($xpath->query('//img') as $image) {
+        foreach (self::nodes($xpath, '//img') as $image) {
             $isElement = $image instanceof \DOMElement;
             if (!$isElement) continue;
             $hasAlt = $image->hasAttribute('alt'); // alt="" is valid: it marks a decorative image
@@ -188,7 +207,7 @@ class PageParser
     private static function icons(\DOMXPath $xpath): array
     {
         $icons = ['icon' => [], 'apple' => []];
-        foreach ($xpath->query('//link[@rel][@href]') as $link) {
+        foreach (self::nodes($xpath, '//link[@rel][@href]') as $link) {
             $isElement = $link instanceof \DOMElement;
             if (!$isElement) continue;
             $rel = \preg_split('/\s+/', \strtolower(\trim($link->getAttribute('rel')))) ?: [];
@@ -204,7 +223,7 @@ class PageParser
     private static function invalidJsonLd(\DOMXPath $xpath): int
     {
         $invalid = 0;
-        foreach ($xpath->query('//script[@type="application/ld+json"]') as $script) {
+        foreach (self::nodes($xpath, '//script[@type="application/ld+json"]') as $script) {
             \json_decode($script->textContent);
             $isBroken = \json_last_error() !== JSON_ERROR_NONE;
             if ($isBroken) $invalid++;
@@ -217,7 +236,7 @@ class PageParser
     private static function internalLinks(\DOMXPath $xpath, string $pagePath, string $host): array
     {
         $paths = [];
-        foreach ($xpath->query('//a[@href]') as $anchor) {
+        foreach (self::nodes($xpath, '//a[@href]') as $anchor) {
             $isElement = $anchor instanceof \DOMElement;
             if (!$isElement) continue;
             $path = self::internalPath(\trim($anchor->getAttribute('href')), $pagePath, $host);
@@ -234,7 +253,7 @@ class PageParser
     private static function insecureResources(\DOMXPath $xpath): array
     {
         $found = [];
-        $nodes = $xpath->query('//img[@src]|//script[@src]|//iframe[@src]|//source[@src]|//video[@src]|//audio[@src]|//embed[@src]|//link[@href]');
+        $nodes = self::nodes($xpath, '//img[@src]|//script[@src]|//iframe[@src]|//source[@src]|//video[@src]|//audio[@src]|//embed[@src]|//link[@href]');
         foreach ($nodes as $node) {
             $isElement = $node instanceof \DOMElement;
             if (!$isElement) continue;
@@ -252,7 +271,7 @@ class PageParser
     private static function imagePaths(\DOMXPath $xpath, string $pagePath, string $host): array
     {
         $paths = [];
-        foreach ($xpath->query('//img') as $image) {
+        foreach (self::nodes($xpath, '//img') as $image) {
             $isElement = $image instanceof \DOMElement;
             if (!$isElement) continue;
             foreach (['src', 'data-src'] as $attribute) {

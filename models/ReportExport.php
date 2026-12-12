@@ -56,7 +56,7 @@ class ReportExport
     }
 
     /**
-     * @param list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}> $findings
+     * @param array<int, array{check_key: string, severity: string, page_url: ?string, detail: ?string}> $findings
      * @return string[]
      */
     private static function sections(array $findings): array
