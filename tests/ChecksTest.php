@@ -15,7 +15,11 @@ require_once __DIR__ . '/../models/Scoring.php';
 
 class ChecksTest extends TestCase
 {
-    /** A healthy page; each test overrides what it wants to break */
+    /**
+     * A healthy page; each test overrides what it wants to break
+     * @param array<string, mixed> $over
+     * @return array<string, mixed>
+     */
     private function page(string $url, array $over = []): array
     {
         return $over + [
@@ -27,7 +31,10 @@ class ChecksTest extends TestCase
         ];
     }
 
-    /** @return string[] check keys raised for a url */
+    /**
+     * @param list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}> $findings
+     * @return string[] check keys raised for a url
+     */
     private function keysFor(array $findings, string $url): array
     {
         $keys = [];
@@ -39,6 +46,11 @@ class ChecksTest extends TestCase
         return $keys;
     }
 
+    /**
+     * @param array<string, mixed> $context
+     * @param list<array<string, mixed>> $pages
+     * @return list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}>
+     */
     private function audit(array $pages, array $context = []): array
     {
         $home = $this->page('/', ['links' => ['/a/', '/b/']]);
@@ -193,6 +205,10 @@ class ChecksTest extends TestCase
         $this->assertNotContains('title_duplicate', \array_column($this->audit($pages), 'check_key'));
     }
 
+    /**
+     * @param array<string, mixed> $site
+     * @return list<string>
+     */
     private function siteKeys(array $site, bool $isLive = true): array
     {
         $findings = Checks::run([$this->page('/', ['links' => []])], ['site' => $site, 'isLive' => $isLive, 'baseUrl' => 'https://example.com']);
@@ -205,6 +221,10 @@ class ChecksTest extends TestCase
         return $keys;
     }
 
+    /**
+     * @param array<string, mixed> $over
+     * @return array<string, mixed>
+     */
     private function healthySite(array $over = []): array
     {
         return $over + [

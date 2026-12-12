@@ -48,7 +48,10 @@ class SeoAuditReport
         return $rows;
     }
 
-    /** Unpack a fix row id back into the run and the check key, or null when it is not valid */
+    /**
+     * Unpack a fix row id back into the run and the check key, or null when it is not valid
+     * @return array{runId: int, checkKey: string}|null|null
+     */
     public static function unpackId(int $id): ?array
     {
         $keys = \array_keys(Checks::CATALOGUE);

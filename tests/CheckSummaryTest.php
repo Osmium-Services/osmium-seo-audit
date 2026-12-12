@@ -21,12 +21,17 @@ class CheckSummaryTest extends TestCase
         'thresholds' => ['titleMin' => 15, 'titleMax' => 60, 'descriptionMin' => 70, 'descriptionMax' => 160, 'thinWords' => 150, 'noindexWords' => 300, 'nearDuplicateBits' => 10, 'slowMs' => 1500, 'heavyBytes' => 1500000],
     ];
 
+    /** @return array{check_key: string, severity: string, page_url: ?string, detail: ?string} */
     private function finding(string $key, ?string $url, ?string $detail = null): array
     {
         return ['check_key' => $key, 'severity' => Checks::CATALOGUE[$key]['severity'], 'page_url' => $url, 'detail' => $detail];
     }
 
-    /** @return array<string, array<string, mixed>> rows keyed by check */
+    /**
+     * @param array<string, mixed>|null $coverage
+     * @param list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}> $findings
+     * @return array<string, array<string, mixed>> rows keyed by check
+     */
     private function byKey(array $findings, ?array $coverage): array
     {
         return \array_column(CheckSummary::rows($findings, $coverage), null, 'check_key');
@@ -212,6 +217,10 @@ class CheckSummaryTest extends TestCase
 
     // ---- Checks::coverage, what a run records
 
+    /**
+     * @param array<string, mixed> $over
+     * @return array<string, mixed>
+     */
     private function page(string $url, array $over = []): array
     {
         return $over + ['url' => $url, 'source' => 'site', 'in_sitemap' => 1, 'status_code' => 200, 'robots' => 'index'];

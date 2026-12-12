@@ -102,7 +102,7 @@ class SeoAuditController extends AdminController
         exit;
     }
 
-    public function action()
+    public function action(): void
     {
         \header('Content-Type: application/json');
 
@@ -136,6 +136,7 @@ class SeoAuditController extends AdminController
         return (int) $this->osmium->getStashedParam(key: 'run', default: 0);
     }
 
+    /** @return array<string, mixed>|null */
     private function latestFinished(AuditStore $store): ?array
     {
         $runs = $store->recentRuns(10);
@@ -146,7 +147,10 @@ class SeoAuditController extends AdminController
         return null;
     }
 
-    /** @param array<int, array<string, mixed>> $runs newest first */
+    /**
+     * @param array<int, array<string, mixed>> $runs newest first
+     * @return list<array<string, mixed>>
+     */
     private function runRows(AuditStore $store, array $runs): array
     {
         $rows = [];
@@ -163,7 +167,11 @@ class SeoAuditController extends AdminController
         return $rows;
     }
 
-    /** The finished run just before position $index in a newest-first list */
+    /**
+     * The finished run just before position $index in a newest-first list
+     * @param list<array<string, mixed>> $runs
+     * @return array<string, mixed>|null
+     */
     private function previousDone(array $runs, int $index): ?array
     {
         $count = \count($runs);
@@ -174,6 +182,7 @@ class SeoAuditController extends AdminController
         return null;
     }
 
+    /** @return array<string, mixed> */
     private function start(): array
     {
         $runner = $this->settingsRunner();
@@ -183,6 +192,7 @@ class SeoAuditController extends AdminController
         return ['success' => true, 'run' => $runId];
     }
 
+    /** @return array<string, mixed> */
     private function step(int $runId): array
     {
         if ($runId < 1) throw new \InvalidArgumentException('Missing run');
@@ -190,6 +200,7 @@ class SeoAuditController extends AdminController
         return ['success' => true] + $this->settingsRunner()->step($runId);
     }
 
+    /** @return array<string, mixed> */
     private function getItems(int $id): array
     {
         $target = SeoAuditReport::unpackId($id);
@@ -201,6 +212,10 @@ class SeoAuditController extends AdminController
         return ['success' => true, 'items' => $items];
     }
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
     private function saveSettings(array $input): array
     {
         $isAdmin = $this->isAdmin();

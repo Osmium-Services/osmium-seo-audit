@@ -113,7 +113,11 @@ class CheckSummary
         return \in_array($state, ['declared', 'conventional', 'external'], true) ? $state : null;
     }
 
-    /** @return array{0: string, 1: string} status and detail */
+    /**
+     * @param array<string, mixed>|null $coverage
+     * @param list<array<string, mixed>> $hits
+     * @return array{0: string, 1: string} status and detail
+     */
     private static function outcome(string $checkKey, array $hits, ?array $coverage): array
     {
         if ($hits !== []) return [self::FAIL, self::failDetail($hits)];
@@ -134,7 +138,10 @@ class CheckSummary
         return $pages === 1 ? '1 page affected' : "{$pages} pages affected";
     }
 
-    /** @return array{0: string, 1: string} */
+    /**
+     * @param array<string, mixed> $coverage
+     * @return array{0: string, 1: string}
+     */
     private static function pageOutcome(string $checkKey, array $coverage): array
     {
         [$scopeName, $verb, $threshold] = self::PAGE_CHECKS[$checkKey];
@@ -150,7 +157,10 @@ class CheckSummary
         return [self::PASS, $detail . self::thresholdNote($threshold, $coverage)];
     }
 
-    /** @param array{0: string, 1: string}|null $threshold coverage key and a template holding one %s */
+    /**
+     * @param array{0: string, 1: string}|null $threshold coverage key and a template holding one %s
+     * @param array<string, mixed> $coverage
+     */
     private static function thresholdNote(?array $threshold, array $coverage): string
     {
         $hasNote = $threshold !== null && isset($coverage['thresholds'][$threshold[0]]);
@@ -162,7 +172,10 @@ class CheckSummary
         return ', flagged when ' . \sprintf($threshold[1], $shown);
     }
 
-    /** @return array{0: string, 1: string} the checks that depend on the live site or on the whole-site probes */
+    /**
+     * @param array<string, mixed> $coverage
+     * @return array{0: string, 1: string} the checks that depend on the live site or on the whole-site probes
+     */
     private static function siteOutcome(string $checkKey, array $coverage): array
     {
         $liveOnly = \in_array($checkKey, ['blocked_by_robots', 'robots_missing', 'sitemap_missing', 'no_https'], true);
@@ -182,7 +195,10 @@ class CheckSummary
         };
     }
 
-    /** @return array{0: string, 1: string} */
+    /**
+     * @param array<string, mixed> $coverage
+     * @return array{0: string, 1: string}
+     */
     private static function robotsOutcome(array $coverage): array
     {
         if (!$coverage['robots']) return [self::SKIPPED, 'Skipped: robots.txt could not be read'];

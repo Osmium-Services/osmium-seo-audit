@@ -55,7 +55,10 @@ class ReportExport
         return $lines;
     }
 
-    /** @return string[] */
+    /**
+     * @param list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}> $findings
+     * @return string[]
+     */
     private static function sections(array $findings): array
     {
         $byCheck = [];
@@ -80,7 +83,11 @@ class ReportExport
         return $lines;
     }
 
-    /** @return string[] */
+    /**
+     * @param array<string, mixed> $check
+     * @param list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}> $items
+     * @return string[]
+     */
     private static function checkSection(array $check, array $items): array
     {
         $lines = ['### ' . $check['label'] . ' (' . \count($items) . ')', '', '**' . $check['group'] . '.** ' . $check['fix'], ''];

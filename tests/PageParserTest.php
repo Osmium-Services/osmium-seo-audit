@@ -29,6 +29,7 @@ class PageParserTest extends TestCase
 </body></html>
 HTML;
 
+    /** @return array<string, mixed> */
     private function parsed(): array
     {
         return PageParser::parse(self::PAGE, '/solar/', 'example.com');

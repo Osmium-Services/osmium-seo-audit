@@ -161,7 +161,10 @@ class AuditRunner
         return $response['ms'];
     }
 
-    /** The status of an image without downloading it. A server that refuses HEAD is asked again with GET. */
+    /**
+     * The status of an image without downloading it. A server that refuses HEAD is asked again with GET.
+     * @return array<string, mixed>
+     */
     private function headImage(string $path, string $token): array
     {
         $response = $this->crawler->fetch($this->crawlBase() . $path, $token, headOnly: true);
@@ -275,7 +278,10 @@ class AuditRunner
         return $this->crawler->fetch($this->crawlBase() . $target, $token)['status'];
     }
 
-    /** @param array<int, array<string, mixed>> $pages */
+    /**
+     * @param array<int, array<string, mixed>> $pages
+     * @return array<string, mixed>|null
+     */
     private function homePage(array $pages): ?array
     {
         foreach ($pages as $page) {

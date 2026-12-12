@@ -112,7 +112,7 @@ class Checks
             self::siteChecks($context['site'] ?? null, (bool) ($context['isLive'] ?? false)),
         );
 
-        return \array_values($findings);
+        return $findings;
     }
 
     /**
@@ -151,7 +151,10 @@ class Checks
         return '/' . $trimmed;
     }
 
-    /** Whether robots.txt's `User-agent: *` rules disallow this path */
+    /**
+     * Whether robots.txt's `User-agent: *` rules disallow this path
+     * @param list<string> $disallowPrefixes
+     */
     public static function isDisallowed(string $path, array $disallowPrefixes): bool
     {
         foreach ($disallowPrefixes as $prefix) {
@@ -176,7 +179,11 @@ class Checks
         return $rules;
     }
 
-    /** @param array<string, int> $counts */
+    /**
+     * @param array<string, int> $counts
+     * @param array<string, mixed> $page
+     * @return array<string, int>
+     */
     private static function countPage(array $counts, array $page): array
     {
         if (($page['source'] ?? '') === 'image') {
@@ -196,7 +203,10 @@ class Checks
         return $counts;
     }
 
-    /** How a whole-site icon probe was made: the home page's declared icon, the conventional file, or not probed (hosted elsewhere) */
+    /**
+     * How a whole-site icon probe was made: the home page's declared icon, the conventional file, or not probed (hosted elsewhere)
+     * @param array<string, mixed>|null $probe
+     */
     private static function iconState(?array $probe): ?string
     {
         if ($probe === null) return null;
@@ -205,11 +215,17 @@ class Checks
         return $probe['declared'] ? 'declared' : 'conventional';
     }
 
+    /** @return array{check_key: string, severity: string, page_url: ?string, detail: ?string} */
     private static function finding(string $key, ?string $url, ?string $detail = null): array
     {
         return ['check_key' => $key, 'severity' => self::CATALOGUE[$key]['severity'], 'page_url' => $url, 'detail' => $detail];
     }
 
+    /**
+     * @param array<string, mixed> $context
+     * @param array<string, mixed> $page
+     * @return list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}>
+     */
     private static function indexingFindings(array $page, array $context): array
     {
         $url = $page['url'];
@@ -252,7 +268,13 @@ class Checks
         return $parts['path'] ?? '/';
     }
 
-    /** A noindex page is not meant to rank, so the ranking checks are skipped: only one carrying real content is raised */
+    /**
+     * A noindex page is not meant to rank, so the ranking checks are skipped: only one carrying real content is raised
+     * @param list<string> $indexableHashes
+     * @param array<string, mixed> $page
+     * @param array<string, mixed> $thresholds
+     * @return list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}>
+     */
     private static function noindexFindings(array $page, array $thresholds, array $indexableHashes): array
     {
         $words = (int) ($page['word_count'] ?? 0);
@@ -263,7 +285,10 @@ class Checks
         return [self::finding('noindex_content', $page['url'], "{$words} words, but marked noindex")];
     }
 
-    /** @return string[] simhashes of the indexable pages that returned HTML */
+    /**
+     * @param list<array<string, mixed>> $pages
+     * @return string[] simhashes of the indexable pages that returned HTML
+     */
     private static function indexableSimhashes(array $pages): array
     {
         $hashes = [];
@@ -276,7 +301,10 @@ class Checks
         return $hashes;
     }
 
-    /** A noindex page that closely copies an indexable one is deliberate duplicate-content handling */
+    /**
+     * A noindex page that closely copies an indexable one is deliberate duplicate-content handling
+     * @param list<string> $indexableHashes
+     */
     private static function isNearDuplicate(string $hash, array $indexableHashes, int $maxBits): bool
     {
         if ($hash === '') return false;
@@ -288,6 +316,11 @@ class Checks
         return false;
     }
 
+    /**
+     * @param array<string, mixed> $page
+     * @param array<string, mixed> $thresholds
+     * @return list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}>
+     */
     private static function contentFindings(array $page, array $thresholds): array
     {
         $url = $page['url'];
@@ -337,6 +370,11 @@ class Checks
         return false;
     }
 
+    /**
+     * @param array<string, array<string, mixed>> $byKey
+     * @param array<string, mixed> $page
+     * @return list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}>
+     */
     private static function linkFindings(array $page, array $byKey): array
     {
         $findings = [];
@@ -354,7 +392,11 @@ class Checks
         return $findings;
     }
 
-    /** An http:// resource on a page of an https site (the site's own address decides, so dev over http is exempt) */
+    /**
+     * An http:// resource on a page of an https site (the site's own address decides, so dev over http is exempt)
+     * @param array<string, mixed> $page
+     * @return list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}>
+     */
     private static function mixedContentFindings(array $page, string $baseUrl): array
     {
         $siteIsHttps = \str_starts_with($baseUrl, 'https://');
@@ -366,7 +408,12 @@ class Checks
         return [self::finding('mixed_content', $page['url'], \count($insecure) . ' resource(s): ' . $examples)];
     }
 
-    /** Each of the page's own images that did not load (a redirect is fine: it still shows) */
+    /**
+     * Each of the page's own images that did not load (a redirect is fine: it still shows)
+     * @param array<string, int> $imageStatus
+     * @param array<string, mixed> $page
+     * @return list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}>
+     */
     private static function imageFindings(array $page, array $imageStatus): array
     {
         $findings = [];
@@ -379,7 +426,12 @@ class Checks
         return $findings;
     }
 
-    /** A redirect whose target is itself a redirect */
+    /**
+     * A redirect whose target is itself a redirect
+     * @param array<string, array<string, mixed>> $byKey
+     * @param list<array<string, mixed>> $pages
+     * @return list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}>
+     */
     private static function redirectChains(array $pages, array $byKey): array
     {
         $findings = [];
@@ -397,6 +449,11 @@ class Checks
         return $findings;
     }
 
+    /**
+     * @param array<string, mixed> $page
+     * @param array<string, mixed> $thresholds
+     * @return list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}>
+     */
     private static function technicalFindings(array $page, array $thresholds): array
     {
         $url = $page['url'];
@@ -417,7 +474,11 @@ class Checks
         return $findings;
     }
 
-    /** One finding per page that shares a non-empty value with another page */
+    /**
+     * One finding per page that shares a non-empty value with another page
+     * @param list<array<string, mixed>> $pages
+     * @return list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}>
+     */
     private static function duplicates(array $pages, string $field, string $checkKey): array
     {
         $groups = [];
@@ -441,7 +502,11 @@ class Checks
         return $findings;
     }
 
-    /** Pages in the sitemap that no other crawled page links to (the home page is exempt) */
+    /**
+     * Pages in the sitemap that no other crawled page links to (the home page is exempt)
+     * @param list<array<string, mixed>> $pages
+     * @return list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}>
+     */
     private static function orphans(array $pages): array
     {
         $linkedTo = [];
@@ -465,6 +530,7 @@ class Checks
      * Whole-site checks from the probes the runner made.
      *
      * @param array{robots?: int, sitemap?: array{status: int, urls: int}, favicon?: array{declared: bool, status: ?int}, apple?: array{declared: bool, status: ?int}, notFound?: int}|null $site
+     * @return list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}>
      */
     private static function siteChecks(?array $site, bool $isLive): array
     {
@@ -493,6 +559,10 @@ class Checks
         return $findings;
     }
 
+    /**
+     * @param array<string, mixed> $context
+     * @return list<array{check_key: string, severity: string, page_url: ?string, detail: ?string}>
+     */
     private static function siteWide(array $context): array
     {
         $baseUrl = (string) ($context['baseUrl'] ?? '');

@@ -84,6 +84,7 @@ class SeoAuditMcp
 
     /**
      * @param array<int, array{check_key: string, severity: string, page_url: ?string, detail: ?string}> $findings
+     * @param array<string, mixed> $run
      * @return array<int, array{check_key: string, label: string, status: string, detail: string}> every check and its result
      */
     private static function checks(array $findings, array $run): array
